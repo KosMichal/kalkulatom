@@ -289,7 +289,8 @@ h1{font-size:clamp(34px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
   <div class="seg" id="mode"><button data-m="row" aria-pressed="true">Vedle sebe</button><button data-m="col" aria-pressed="false">Pod sebou</button></div>
   <h2 style="margin-top:18px">Číst nahlas</h2>
   <div class="seg" id="voice"><button data-v="0" aria-pressed="true">Ne</button><button data-v="1" aria-pressed="false">Ano</button></div>
-  <p class="vnote" id="vnote">Robot přečte každý příklad dvakrát a nahlas řekne, jestli je to správně. S tlačítkem mikrofonu u příkladu jde i odpovídat hlasem, bez ťukání.</p>
+  <p class="vnote" id="vnote">Robot přečte každý příklad a nahlas řekne, jestli je to správně. S tlačítkem mikrofonu u příkladu jde i odpovídat hlasem, bez ťukání.</p>
+  <p class="vnote" id="vvoice"></p>
  </section>
 </main>
 
@@ -498,7 +499,16 @@ function renderAll(){renderStage();renderGo();renderTop();renderLevel();renderOp
 /* ---------- hlas ---------- */
 const TTS=window.speechSynthesis;
 let csVoice=null;
-function pickVoice(){try{const v=TTS.getVoices();csVoice=v.find(x=>/^cs/i.test(x.lang)&&/google|zuzana|iveta|premium|enhanced/i.test(x.name))||v.find(x=>/^cs/i.test(x.lang))||null}catch(e){}}
+const vq=x=>{const id=(x.voiceURI+' '+x.name).toLowerCase();return /premium|prémiov/.test(id)?3:/enhanced|vylepšen|neural|natural/.test(id)?2:/google|zuzana|iveta|microsoft/.test(id)?1:0};
+function pickVoice(){
+ try{
+  const v=TTS.getVoices().filter(x=>/^cs/i.test(x.lang)&&!/eloquence|speech\.synthesis\.voice/i.test(x.voiceURI));
+  csVoice=v.sort((a,b)=>vq(b)-vq(a))[0]||null;
+  const el=$('vvoice');if(!el)return;
+  if(!csVoice)el.textContent='Na tomhle zařízení chybí český hlas.';
+  else el.textContent=vq(csVoice)>=2?`Hlas: ${csVoice.name} (přirozený).`:`Hlas: ${csVoice.name}. Přirozeněji zní vylepšená verze: v iPhonu nebo iPadu Nastavení, Přístupnost, Mluvený obsah, Hlasy, Čeština, stáhnout Zuzanu (vylepšenou nebo prémiovou). Pak Kalkulatom zavřít a otevřít znovu.`;
+ }catch(e){}
+}
 if(TTS){pickVoice();try{TTS.addEventListener('voiceschanged',pickVoice)}catch(e){}}
 const SAYOP={'+':'plus','−':'mínus','×':'krát',':':'děleno','(':'závorka,',')':', konec závorky,'};
 const spoken=()=>g.p.t.map(x=>SAYOP[x]||x).join(' ').replace(/ ,/g,',');
@@ -509,12 +519,12 @@ function speak(text){
   TTS.cancel();
   const clean=text.replace(/\u202f/g,'').replace(/[–→„“]/g,',');
   const u=new SpeechSynthesisUtterance(clean);curUtter=u;
-  u.lang='cs-CZ';if(csVoice)u.voice=csVoice;u.rate=.85;u.volume=1;
+  u.lang='cs-CZ';if(csVoice)u.voice=csVoice;u.rate=.95;u.pitch=1.05;u.volume=1;
   lastSpeech=new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;clearTimeout(tm);res()}};const tm=setTimeout(fin,2000+clean.length*120);u.onend=fin;u.onerror=fin});
   TTS.speak(u);return true;
  }catch(e){return false}
 }
-function problemText(){announced=g.p;return `Kolik je ${spoken()}? ... Ještě jednou: ${spoken()}.`}
+function problemText(){announced=g.p;return pick(['Kolik je','Kolik je','Kolik dělá','Spočítej mi:'])+` ${spoken()}?`}
 function say(msg,mood,btns,quiet){
  $('say').textContent=msg;
  if(store.voice&&!quiet)speak(msg);
@@ -674,7 +684,7 @@ $('voice').addEventListener('click',e=>{
   if(!TTS){store.voice=0;save();renderOps();say('Tenhle prohlížeč neumí číst nahlas.','think',[],true);return}
   say('Budu příklady číst nahlas. Výsledek můžeš naťukat, nebo klepni na mikrofon a řekni ho nahlas.','happy',[],true);
   speak(`Ahoj, tady Kalkulatom! ${problemText()}`);
-  if(!csVoice)$('vnote').textContent='Na tomhle zařízení chybí český hlas, čtení může znít divně. Český hlas jde doinstalovat v nastavení systému (Přístupnost, Mluvený obsah).';
+  pickVoice();
  }else{if(hf)stopHF();TTS&&TTS.cancel();say('Čtení nahlas vypnuto.','idle',[],true)}
 });
 $('goal').addEventListener('change',e=>{const v=Math.max(5,Math.min(50,Math.round(+e.target.value||20)));store.goal=v;e.target.value=v;save();renderTop();renderParents()});
