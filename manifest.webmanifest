@@ -1,0 +1,15 @@
+{
+  "name": "Kalkulatom",
+  "short_name": "Kalkulatom",
+  "description": "Příklady na počítání pro děti s robotem, který umí číst nahlas i poslouchat.",
+  "lang": "cs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffd447",
+  "theme_color": "#ffd447",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
