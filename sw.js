@@ -1,5 +1,5 @@
 // Offline cache: aplikace se načte z cache hned a na pozadí si stáhne novou verzi.
-const CACHE = 'kalkulatom-v2';
+const CACHE = 'kalkulatom-v3';
 const PRE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

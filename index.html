@@ -731,6 +731,9 @@ const parseCmd=text=>{const x=norm(text);const c=CMDS.find(([,re])=>re.test(x));
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const canListen=!!SR&&!inFrame&&window.isSecureContext;
+const iosOther=/iP(hone|ad|od)/.test(navigator.userAgent)&&/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|DuckDuckGo|YaBrowser|Brave/.test(navigator.userAgent);
+const NOSAFARI='Tady poslouchat nemůžu. Na iPhonu a iPadu umí poslouchat jen Safari. Otevři Kalkulatom v Safari.';
+const NOSERVICE='Nemůžu poslouchat. Zkontroluj, že máš Kalkulatom otevřený v Safari, a v Nastavení zapni Siri a diktování (Obecné, Klávesnice, Diktování). Pomoct může i vypnout omezení v Čase u obrazovky.';
 let hf=false,rec=null,recGen=0,quietSince=0,errs=0,cyc=0,wl=null;
 const micBtn=$('mic'),heardEl=$('heard');
 function setMic(st,txt){
@@ -772,7 +775,7 @@ function listen(){
   if(my!==recGen)return;errs++;
   if(e.error==='not-allowed'||e.error==='service-not-allowed'){
    got=true;recGen++;setMic('tap');
-   say(e.error==='service-not-allowed'?'Nemůžu poslouchat. Na iPadu zapni diktování: Nastavení, Obecné, Klávesnice, Diktování.':'Potřebuju mikrofon. Klepni na tlačítko Klepni a mluv a dej Povolit.','think',[],true);
+   say(e.error==='service-not-allowed'?(iosOther?NOSAFARI:NOSERVICE):'Potřebuju mikrofon. Klepni na tlačítko Klepni a mluv a dej Povolit.','think',[],true);
   }
  };
  r.onend=()=>{
@@ -806,6 +809,7 @@ function heard(alts){
  cycle();
 }
 function startHF(){
+ if(iosOther){say(NOSAFARI,'think');return}
  hf=true;store.voice=1;save();renderOps();
  if(g.phase!=='input')newProblem();
  const m='Poslouchám tě! Řekni výsledek nahlas.';
