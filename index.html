@@ -502,7 +502,7 @@ let csVoice=null;
 const vq=x=>{const id=(x.voiceURI+' '+x.name).toLowerCase();return /premium|prémiov/.test(id)?3:/enhanced|vylepšen|neural|natural/.test(id)?2:/google|zuzana|iveta|microsoft/.test(id)?1:0};
 function pickVoice(){
  try{
-  const v=TTS.getVoices().filter(x=>/^cs/i.test(x.lang)&&!/eloquence|speech\.synthesis\.voice/i.test(x.voiceURI));
+  const all=TTS.getVoices().filter(x=>/^cs/i.test(x.lang)),nice=all.filter(x=>!/eloquence|speech\.synthesis\.voice/i.test(x.voiceURI)),v=nice.length?nice:all;
   csVoice=v.sort((a,b)=>vq(b)-vq(a))[0]||null;
   const el=$('vvoice');if(!el)return;
   if(!csVoice)el.textContent='Na tomhle zařízení chybí český hlas.';
@@ -614,7 +614,7 @@ function win(){
  if(goal)msg=`Hurá, dnešní cíl je splněný! ${d.n} ${pl(d.n,'příklad','příklady','příkladů')} správně. Můžeš pokračovat dál.`;
  else if(g.hot>=5&&store.level<10){g.hot=0;msg+=' Jde ti to skvěle. Zkusíš těžší?';btns.push(['Dej mi těžší!',()=>setLevel(store.level+1)])}
  say(msg,'happy',btns);
- sound(goal?'big':'good');anim('win');burst(goal||g.streak%5===0);
+ sound(goal?'big':'good');anim('win');burst(goal||(first&&g.streak%5===0));
  save();renderAll();
 }
 function reveal(){

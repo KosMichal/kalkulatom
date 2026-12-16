@@ -1,5 +1,5 @@
 // Offline cache: aplikace se načte z cache hned a na pozadí si stáhne novou verzi.
-const CACHE = 'kalkulatom-v4';
+const CACHE = 'kalkulatom-v5';
 const PRE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -19,6 +19,10 @@ self.addEventListener('fetch', e => {
       if (res && (res.ok || res.type === 'opaque')) c.put(r, res.clone());
       return res;
     }).catch(() => hit);
+    // Odpověď uložená po přesměrování nesmí jít přímo do navigace, prohlížeč by ji odmítl.
+    if (hit && hit.redirected) {
+      return new Response(hit.body, { status: hit.status, statusText: hit.statusText, headers: hit.headers });
+    }
     return hit || net;
   }));
 });
